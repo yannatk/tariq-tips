@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import MatchCard from '@/components/MatchCard';
 import type { Match, PronosticsByMatchId } from '@/lib/types';
@@ -62,11 +61,6 @@ export default function MatchList({ matches, pronostics }: MatchListProps) {
               <span className="text-xs font-bold uppercase tracking-widest text-violet-400 group-hover:text-violet-300 transition-colors">
                 {group.name}
               </span>
-              {pronosticCount > 0 && (
-                <span className="ml-auto text-[10px] font-semibold text-violet-500 bg-violet-500/10 px-2 py-0.5 rounded-full">
-                  {pronosticCount}/{group.matches.length} pronostiqués
-                </span>
-              )}
               <span className="ml-auto text-gray-600 group-hover:text-gray-400 transition-colors text-sm">
                 →
               </span>
