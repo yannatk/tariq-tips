@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState, useRef } from 'react';
+import { useRouter } from 'next/navigation';
 import { format, parseISO } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import type { Match, Pronostic } from '@/lib/types';
@@ -70,11 +71,13 @@ function MatchInfo({
 const LOCKED_STATUSES = new Set(['IN_PLAY', 'PAUSED', 'FINISHED', 'CANCELLED', 'SUSPENDED']);
 
 export default function MatchCard({ match, pronostic: initialPronostic }: MatchCardProps) {
+  const router = useRouter();
   const isLocked = LOCKED_STATUSES.has(match.status);
   const [pronostic, setPronostic] = useState<Pronostic | null>(initialPronostic ?? null);
   const [editing, setEditing] = useState(false);
   const [comment, setComment] = useState(initialPronostic?.comment ?? '');
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   async function handleSave() {
@@ -84,6 +87,7 @@ export default function MatchCard({ match, pronostic: initialPronostic }: MatchC
       return;
     }
     setSaving(true);
+    setSaveError(false);
     try {
       const res = await fetch('/api/pronostics', {
         method: 'POST',
@@ -93,8 +97,14 @@ export default function MatchCard({ match, pronostic: initialPronostic }: MatchC
       if (res.ok) {
         const data: Pronostic = await res.json();
         setPronostic(data);
+        setComment(data.comment);
         setEditing(false);
+        router.refresh();
+      } else {
+        setSaveError(true);
       }
+    } catch {
+      setSaveError(true);
     } finally {
       setSaving(false);
     }
@@ -107,6 +117,7 @@ export default function MatchCard({ match, pronostic: initialPronostic }: MatchC
 
   function handleCancel() {
     setComment(pronostic?.comment ?? '');
+    setSaveError(false);
     setEditing(false);
   }
 
@@ -122,8 +133,8 @@ export default function MatchCard({ match, pronostic: initialPronostic }: MatchC
   return (
     <div
       className={`bg-gray-900 border rounded-xl overflow-hidden transition-colors ${!isLocked
-          ? 'border-gray-800 cursor-pointer hover:border-violet-800/60'
-          : 'border-gray-800'
+        ? 'border-gray-800 cursor-pointer hover:border-violet-800/60'
+        : 'border-gray-800'
         }`}
       onClick={handleCardClick}
     >
@@ -138,8 +149,11 @@ export default function MatchCard({ match, pronostic: initialPronostic }: MatchC
           </span>
         </div>
 
-        {/* CENTER: Pronostic zone */}
-        <div className="flex flex-col items-center justify-center w-[144px] flex-shrink-0 border-x border-gray-800 px-2 py-3">
+        {/* CENTER: Pronostic zone — stopPropagation to prevent card onClick from firing on mouseup after save */}
+        <div
+          className="flex flex-col items-center justify-center w-[144px] flex-shrink-0 border-x border-gray-800 px-2 py-3"
+          onClick={(e) => e.stopPropagation()}
+        >
           {isLocked ? (
             /* ── Match en cours ou terminé : lecture seule ── */
             <div className="w-full text-center">
@@ -187,6 +201,9 @@ export default function MatchCard({ match, pronostic: initialPronostic }: MatchC
                 </button>
               </div>
               <p className="text-[9px] text-gray-700 text-center">⌘↵ pour sauver · Échap pour annuler</p>
+              {saveError && (
+                <p className="text-[9px] text-red-400 text-center">Erreur lors de la sauvegarde</p>
+              )}
             </div>
           ) : pronostic ? (
             /* ── Pronostic affiché ── */

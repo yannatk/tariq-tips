@@ -1,8 +1,10 @@
 import { createClient } from '@/lib/supabase/server';
 import { fetchMatchesByDate, fetchMatchesByCompetition, transformMatch } from '@/lib/football-api';
 import type { Match, Pronostic, PronosticsByMatchId } from '@/lib/types';
+import { format } from 'date-fns';
 
-const CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
+const CACHE_TTL_MS = 60 * 60 * 1000;       // 1 hour for past/future dates
+const TODAY_CACHE_TTL_MS = 5 * 60 * 1000;  // 5 minutes for today (statuses change)
 
 async function upsertMatchesAndCompetitions(apiMatches: ReturnType<typeof transformMatch>[]) {
   const supabase = await createClient();
@@ -32,20 +34,23 @@ async function upsertMatchesAndCompetitions(apiMatches: ReturnType<typeof transf
 
 export async function getMatchesByDate(date: string): Promise<Match[]> {
   const supabase = await createClient();
-  const oneHourAgo = new Date(Date.now() - CACHE_TTL_MS).toISOString();
+  const today = format(new Date(), 'yyyy-MM-dd');
+  const isToday = date === today;
+  const ttl = isToday ? TODAY_CACHE_TTL_MS : CACHE_TTL_MS;
+  const cacheThreshold = new Date(Date.now() - ttl).toISOString();
 
   const { data: cached } = await supabase
     .from('matches')
     .select('*')
     .gte('match_date', `${date}T00:00:00Z`)
     .lte('match_date', `${date}T23:59:59Z`)
-    .gt('cached_at', oneHourAgo)
+    .gt('cached_at', cacheThreshold)
     .order('match_date');
 
   if (cached && cached.length > 0) return cached as Match[];
 
   try {
-    const apiMatches = await fetchMatchesByDate(date);
+    const apiMatches = await fetchMatchesByDate(date, isToday);
     const transformed = apiMatches.map(transformMatch);
     await upsertMatchesAndCompetitions(transformed);
     return transformed as Match[];

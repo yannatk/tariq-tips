@@ -41,13 +41,13 @@ interface FDMatchesResponse {
   matches: FDMatch[];
 }
 
-export async function fetchMatchesByDate(date: string): Promise<FDMatch[]> {
+export async function fetchMatchesByDate(date: string, noCache = false): Promise<FDMatch[]> {
   const competitions = getTrackedCompetitions();
   const url = `${API_BASE}/matches?date=${date}&competitions=${competitions}`;
 
   const res = await fetch(url, {
     headers: { 'X-Auth-Token': getApiKey() },
-    next: { revalidate: 300 },
+    ...(noCache ? { cache: 'no-store' } : { next: { revalidate: 300 } }),
   });
 
   if (!res.ok) {
