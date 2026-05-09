@@ -67,7 +67,10 @@ function MatchInfo({
   );
 }
 
+const LOCKED_STATUSES = new Set(['IN_PLAY', 'PAUSED', 'FINISHED', 'CANCELLED', 'SUSPENDED']);
+
 export default function MatchCard({ match, pronostic: initialPronostic }: MatchCardProps) {
+  const isLocked = LOCKED_STATUSES.has(match.status);
   const [pronostic, setPronostic] = useState<Pronostic | null>(initialPronostic ?? null);
   const [editing, setEditing] = useState(false);
   const [comment, setComment] = useState(initialPronostic?.comment ?? '');
@@ -127,7 +130,24 @@ export default function MatchCard({ match, pronostic: initialPronostic }: MatchC
 
         {/* CENTER: Pronostic zone */}
         <div className="flex flex-col items-center justify-center w-[144px] flex-shrink-0 border-x border-gray-800 px-2 py-3">
-          {editing ? (
+          {isLocked ? (
+            /* ── Match en cours ou terminé : lecture seule ── */
+            <div className="w-full text-center">
+              <MatchInfo
+                status={match.status}
+                homeScore={match.home_score}
+                awayScore={match.away_score}
+                date={match.match_date}
+              />
+              {pronostic && (
+                <div className="mt-2 bg-violet-600/10 border border-violet-800/40 rounded-lg px-2 py-1.5">
+                  <p className="text-[10px] text-violet-300 leading-relaxed line-clamp-3 text-left">
+                    {pronostic.comment}
+                  </p>
+                </div>
+              )}
+            </div>
+          ) : editing ? (
             /* ── Edit mode ── */
             <div className="w-full flex flex-col gap-1.5">
               <textarea
