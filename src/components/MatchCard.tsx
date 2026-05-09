@@ -115,8 +115,18 @@ export default function MatchCard({ match, pronostic: initialPronostic }: MatchC
     if (e.key === 'Escape') handleCancel();
   }
 
+  function handleCardClick() {
+    if (!isLocked && !editing) handleStartEdit();
+  }
+
   return (
-    <div className="bg-gray-900 border border-gray-800 rounded-xl overflow-hidden">
+    <div
+      className={`bg-gray-900 border rounded-xl overflow-hidden transition-colors ${!isLocked
+          ? 'border-gray-800 cursor-pointer hover:border-violet-800/60'
+          : 'border-gray-800'
+        }`}
+      onClick={handleCardClick}
+    >
       {/* Main row: home | prono | away */}
       <div className="flex items-stretch min-h-[96px]">
 
@@ -154,6 +164,7 @@ export default function MatchCard({ match, pronostic: initialPronostic }: MatchC
                 ref={textareaRef}
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
+                onClick={(e) => e.stopPropagation()}
                 onKeyDown={handleKeyDown}
                 placeholder="Ton pronostic…"
                 rows={3}
@@ -162,13 +173,13 @@ export default function MatchCard({ match, pronostic: initialPronostic }: MatchC
               />
               <div className="flex gap-1">
                 <button
-                  onClick={handleCancel}
+                  onClick={(e) => { e.stopPropagation(); handleCancel(); }}
                   className="flex-1 py-1 rounded text-[10px] text-gray-500 hover:text-gray-300 transition-colors"
                 >
                   ✕ Annuler
                 </button>
                 <button
-                  onClick={handleSave}
+                  onClick={(e) => { e.stopPropagation(); handleSave(); }}
                   disabled={saving || !comment.trim()}
                   className="flex-1 py-1 rounded bg-violet-600 hover:bg-violet-500 text-white text-[10px] font-bold disabled:opacity-40 transition-colors"
                 >

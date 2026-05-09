@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import MatchCard from '@/components/MatchCard';
 import ResultCard from '@/components/ResultCard';
@@ -91,10 +91,14 @@ export default function MatchTabs({ matches, pronostics }: MatchTabsProps) {
     const upcoming = matches.filter((m) => !RESULT_STATUSES.has(m.status));
     const results = matches.filter((m) => RESULT_STATUSES.has(m.status));
 
-    // Default to results tab if there are live/finished matches, else upcoming
-    const [tab, setTab] = useState<'upcoming' | 'results'>(
-        results.length > 0 ? 'results' : 'upcoming'
-    );
+    const defaultTab = results.length > 0 ? 'results' : 'upcoming';
+    const [tab, setTab] = useState<'upcoming' | 'results'>(defaultTab);
+
+    // Reset tab whenever the match data changes (new date selected)
+    useEffect(() => {
+        setTab(results.length > 0 ? 'results' : 'upcoming');
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [matches]);
 
     const upcomingGroups = groupByCompetition(upcoming);
     const resultGroups = groupByCompetition(results);
@@ -116,8 +120,8 @@ export default function MatchTabs({ matches, pronostics }: MatchTabsProps) {
                 <button
                     onClick={() => setTab('upcoming')}
                     className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all ${tab === 'upcoming'
-                            ? 'bg-violet-600 text-white shadow-lg shadow-violet-900/30'
-                            : 'text-gray-500 hover:text-gray-300 hover:bg-gray-800'
+                        ? 'bg-violet-600 text-white shadow-lg shadow-violet-900/30'
+                        : 'text-gray-500 hover:text-gray-300 hover:bg-gray-800'
                         }`}
                 >
                     À venir
@@ -132,8 +136,8 @@ export default function MatchTabs({ matches, pronostics }: MatchTabsProps) {
                 <button
                     onClick={() => setTab('results')}
                     className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all ${tab === 'results'
-                            ? 'bg-violet-600 text-white shadow-lg shadow-violet-900/30'
-                            : 'text-gray-500 hover:text-gray-300 hover:bg-gray-800'
+                        ? 'bg-violet-600 text-white shadow-lg shadow-violet-900/30'
+                        : 'text-gray-500 hover:text-gray-300 hover:bg-gray-800'
                         }`}
                 >
                     Résultats
