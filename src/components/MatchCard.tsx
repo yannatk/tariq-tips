@@ -209,13 +209,10 @@ export default function MatchCard({ match, pronostic: initialPronostic }: MatchC
             /* ── Pronostic affiché ── */
             <button onClick={handleStartEdit} className="w-full group text-center">
               <div className="bg-violet-600/10 border border-violet-700/50 rounded-lg px-2 py-2 group-hover:border-violet-500/80 group-hover:bg-violet-600/15 transition-all">
-                <p className="text-[11px] text-violet-100 leading-relaxed line-clamp-4 text-left">
+                <p className="text-[11px] text-violet-100 leading-relaxed line-clamp-4 text-center">
                   {pronostic.comment}
                 </p>
               </div>
-              <span className="text-[9px] text-gray-700 group-hover:text-violet-400 transition-colors mt-1 block">
-                ✏ Modifier
-              </span>
             </button>
           ) : (
             /* ── Pas encore de pronostic ── */
