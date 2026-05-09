@@ -4,6 +4,7 @@ import DayPicker from '@/components/DayPicker';
 import MatchList from '@/components/MatchList';
 import { getMatchesByDate, getPronosticsByMatchIds } from '@/lib/data';
 
+
 interface HomeProps {
   searchParams: Promise<{ date?: string }>;
 }
