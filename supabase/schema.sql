@@ -52,3 +52,21 @@ $$ language plpgsql;
 create or replace trigger pronostics_updated_at
   before update on pronostics
   for each row execute function update_updated_at();
+
+-- RLS: allow full public access (personal app, no auth)
+alter table competitions enable row level security;
+alter table matches enable row level security;
+alter table pronostics enable row level security;
+
+create policy "public read competitions" on competitions for select using (true);
+create policy "public write competitions" on competitions for insert with check (true);
+create policy "public update competitions" on competitions for update using (true);
+
+create policy "public read matches" on matches for select using (true);
+create policy "public write matches" on matches for insert with check (true);
+create policy "public update matches" on matches for update using (true);
+
+create policy "public read pronostics" on pronostics for select using (true);
+create policy "public write pronostics" on pronostics for insert with check (true);
+create policy "public update pronostics" on pronostics for update using (true);
+create policy "public delete pronostics" on pronostics for delete using (true);
